@@ -4,6 +4,9 @@
     "slug": "SJIConnect",
     "version": "1.0.0",
     "orientation": "portrait",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
     "icon": "./assets/images/icon.png",
     "scheme": "sjiconnect",
     "userInterfaceStyle": "automatic",
