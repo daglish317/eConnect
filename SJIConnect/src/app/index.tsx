@@ -1,17 +1,14 @@
-import { Text, View, StyleSheet } from "react-native";
+import { Redirect } from 'expo-router';
+import { useSession } from '@/modules/auth/viewmodels/SessionProvider';
 
+/** Point d'entrée : redirige vers l'espace correspondant au rôle (ou vers la connexion). */
 export default function Index() {
-  return (
-    <View style={styles.container}>
-      <Text>Edit src/app/index.tsx to edit this screen.</Text>
-    </View>
-  );
+  const { session } = useSession();
+  if (session.status !== 'authenticated') return <Redirect href="/login" />;
+  if (session.profil.doitChangerMotDePasse) return <Redirect href="/changer-mot-de-passe" />;
+  switch (session.profil.role) {
+    case 'ETUDIANT': return <Redirect href="/accueil" />;
+    case 'COORDONNATEUR': return <Redirect href="/coordonnateur" />;
+    default: return <Redirect href="/administration" />;
+  }
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-});
