@@ -26,7 +26,7 @@ begin
   insert into public.lot_import(type, role_cible, nom_fichier, chemin_fichier, auteur_id) values ('COMPTES','COORDONNATEUR','f.csv','x/f.csv', t.uid('admin1'));
   assert t.fails(format($f$insert into public.lot_import(type, role_cible, nom_fichier, chemin_fichier, auteur_id) values ('COMPTES','ADMINISTRATEUR','f.csv','x/f.csv', %L)$f$, t.uid('admin1'))) is not null,
     'RG-06 : lot de comptes administrateurs refusé';
-  assert t.fails(format($f$insert into public.utilisateur(email,nom,role,lot_creation_id) values ('x@saintjeaningenieur.com','x','ADMINISTRATEUR',(select id from public.lot_import limit 1))$f$)) like 'RG-06%',
+  assert t.fails(format($f$insert into public.utilisateur(email,nom,role,lot_creation_id) values ('x@saintjeaningenieur.org','x','ADMINISTRATEUR',(select id from public.lot_import limit 1))$f$)) like 'RG-06%',
     'RG-06 : compte admin rattaché à un import refusé';
 
   -- Domaine institutionnel
@@ -69,7 +69,7 @@ begin
   perform t.as_anon();
   assert t.fails('select * from public.utilisateur') is not null, 'anon : lecture utilisateur refusée';
   assert t.fails('select * from public.notifications_a_envoyer()') is not null, 'anon : notifications_a_envoyer refusée';
-  assert public.is_email_institutionnel('a@saintjeaningenieur.com'), 'anon : vérification du domaine autorisée';
+  assert public.is_email_institutionnel('a@saintjeaningenieur.org'), 'anon : vérification du domaine autorisée';
   perform t.as_pg();
 end $$;
 select 'D1 OK' as resultat;

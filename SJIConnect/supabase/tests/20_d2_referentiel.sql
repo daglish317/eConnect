@@ -60,8 +60,8 @@ begin
   update public.configuration_systeme set politique_hors_ligne='AUTORISEE';
   assert (select politique_hors_ligne from public.configuration_systeme) = 'INTERDITE', 'coordonnateur : configuration non modifiable';
   perform t.as_user('admin1');
-  update public.configuration_systeme set politique_hors_ligne='AUTORISEE', domaine_institutionnel=' SaintJeanIngenieur.COM ';
-  assert (select domaine_institutionnel from public.configuration_systeme) = 'saintjeaningenieur.com', 'domaine normalisé';
+  update public.configuration_systeme set politique_hors_ligne='AUTORISEE', domaine_institutionnel=' SaintJeanIngenieur.ORG ';
+  assert (select domaine_institutionnel from public.configuration_systeme) = 'saintjeaningenieur.org', 'domaine normalisé';
   assert (select modifie_par from public.configuration_systeme) = t.uid('admin1'), 'auteur de la modification conservé';
   assert t.fails($f$update public.configuration_systeme set domaine_institutionnel='a@b.com'$f$) like 'Domaine institutionnel invalide%', 'domaine invalide refusé';
   assert t.fails('delete from public.configuration_systeme') is null and t.n('select 1 from public.configuration_systeme') = 1, 'configuration jamais supprimée';

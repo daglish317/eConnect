@@ -1,12 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useAction, useAsync } from '@/core/hooks/useAsync';
-import { Identifiant } from '../models/Compte';
 import { comptesService } from '../services/ComptesService';
 
 export function useCompteDetailViewModel(id: string) {
   const compte = useAsync(() => comptesService.obtenir(id), [id]);
   const [form, setForm] = useState({ nom: '', email: '', matricule: '', programme: '', niveau: '' });
-  const [identifiant, setIdentifiant] = useState<Identifiant | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const action = useAction();
 
@@ -30,9 +28,9 @@ export function useCompteDetailViewModel(id: string) {
   const reinitialiser = async () => {
     if (!compte.data) return;
     setMessage(null);
-    const r = await action.run(() => comptesService.reinitialiser(compte.data!));
-    if (r) { setIdentifiant(r); await compte.reload(); }
+    const ok = await action.run(async () => { await comptesService.reinitialiser(compte.data!); return true; });
+    if (ok) { setMessage(`Mot de passe réinitialisé. Les nouveaux identifiants ont été envoyés à ${compte.data.email}.`); await compte.reload(); }
   };
 
-  return { compte, form, setForm, enregistrer, basculerStatut, reinitialiser, identifiant, message, busy: action.running, error: action.error?.message ?? null };
+  return { compte, form, setForm, enregistrer, basculerStatut, reinitialiser, message, busy: action.running, error: action.error?.message ?? null };
 }

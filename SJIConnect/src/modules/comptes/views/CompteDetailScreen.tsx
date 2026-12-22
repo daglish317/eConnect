@@ -3,7 +3,6 @@ import { Alert } from 'react-native';
 import { Badge, Banner, Button, Card, LoadingView, Row, Screen, Text, TextField } from '@/core/ui';
 import { ROLE_LABELS } from '@/core/types/enums';
 import { useCompteDetailViewModel } from '../viewmodels/useCompteDetailViewModel';
-import { IdentifiantsCard } from './IdentifiantsCard';
 
 export default function CompteDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -46,7 +45,6 @@ export default function CompteDetailScreen() {
       />
       <Button title="Réinitialiser le mot de passe" variant="secondary" loading={vm.busy}
         onPress={() => confirm('Réinitialiser', 'Un nouveau mot de passe temporaire sera généré et son changement sera obligatoire.', () => void vm.reinitialiser())} />
-      {vm.identifiant ? <IdentifiantsCard items={[vm.identifiant]} /> : null}
     </Screen>
   );
 }

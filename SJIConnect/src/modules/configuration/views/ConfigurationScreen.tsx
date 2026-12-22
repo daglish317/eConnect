@@ -12,7 +12,7 @@ export default function ConfigurationScreen() {
             <Card>
               <Text variant="subtitle">Domaine institutionnel autorisé</Text>
               <Text variant="caption" muted>Seules les adresses de ce domaine peuvent se connecter (UC-A-09).</Text>
-              <TextField label="Domaine" value={vm.domaine} onChangeText={vm.setDomaine} keyboardType="url" placeholder="saintjeaningenieur.com" />
+              <TextField label="Domaine" value={vm.domaine} onChangeText={vm.setDomaine} keyboardType="url" placeholder="saintjeaningenieur.org" />
             </Card>
             <Card>
               <Text variant="subtitle">Consultation hors ligne</Text>

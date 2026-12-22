@@ -14,6 +14,7 @@
       "icon": "./assets/images/login-logo.png"
     },
     "android": {
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "backgroundColor": "#0E1E36",
         "foregroundImage": "./assets/images/login-logo.png"
@@ -45,6 +46,16 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "88ab36e1-66f3-4224-bd61-32373abed793"
+      }
     }
   }
 }

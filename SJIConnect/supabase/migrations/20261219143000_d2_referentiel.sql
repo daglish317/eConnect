@@ -121,7 +121,7 @@ as $$
 begin
   new.domaine_institutionnel := lower(btrim(new.domaine_institutionnel));
   if new.domaine_institutionnel !~ '^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$' then
-    raise exception 'Domaine institutionnel invalide (attendu : ex. saintjeaningenieur.com, sans « @ »)';
+    raise exception 'Domaine institutionnel invalide (attendu : ex. saintjeaningenieur.org, sans « @ »)';
   end if;
   if tg_op = 'UPDATE' then
     new.modifie_par := coalesce(public.current_utilisateur_id(), new.modifie_par);

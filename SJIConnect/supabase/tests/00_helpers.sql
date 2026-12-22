@@ -48,11 +48,11 @@ declare
 begin
   perform t.as_pg();
   for r in select * from (values
-      ('admin1','admin1@saintjeaningenieur.com','ADMINISTRATEUR'),
-      ('admin2','admin2@saintjeaningenieur.com','ADMINISTRATEUR'),
-      ('coord','coord@saintjeaningenieur.com','COORDONNATEUR'),
-      ('etu1','etu1@saintjeaningenieur.com','ETUDIANT'),
-      ('etu2','etu2@saintjeaningenieur.com','ETUDIANT')) as x(n,e,ro) loop
+      ('admin1','admin1@saintjeaningenieur.org','ADMINISTRATEUR'),
+      ('admin2','admin2@saintjeaningenieur.org','ADMINISTRATEUR'),
+      ('coord','coord@saintjeaningenieur.org','COORDONNATEUR'),
+      ('etu1','etu1@saintjeaningenieur.org','ETUDIANT'),
+      ('etu2','etu2@saintjeaningenieur.org','ETUDIANT')) as x(n,e,ro) loop
     v_auth := gen_random_uuid();
     insert into auth.users(id, email) values (v_auth, r.e);
     insert into public.utilisateur(auth_user_id, email, nom, role) values (v_auth, r.e, r.n, r.ro::public.role_utilisateur) returning id into v_util;

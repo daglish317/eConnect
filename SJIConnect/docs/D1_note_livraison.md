@@ -55,7 +55,7 @@ Auteur : D1
 | Colonne | Type | Contrainte | Rôle |
 |---|---|---|---|
 | `id` | `uuid` | PK, CHECK `id = '00000000-0000-0000-0000-000000000001'` | Identifiant singleton |
-| `domaine_institutionnel` | `text` | NOT NULL | Ex. `saintjeaningenieur.com` |
+| `domaine_institutionnel` | `text` | NOT NULL | Ex. `saintjeaningenieur.org` |
 | `politique_hors_ligne` | `politique_hors_ligne` | NOT NULL DEFAULT 'INTERDITE' | AUTORISEE / INTERDITE |
 | `date_modification` | `timestamptz` | NOT NULL DEFAULT now() | Horodatage |
 | `modifie_par` | `uuid` | FK `utilisateur(id)` ON DELETE SET NULL | Auteur |
@@ -126,14 +126,14 @@ Auteur : D1
 ## 9. Procédure de test local (résumé)
 
 1. Appliquer les migrations : `npx supabase migration up`.
-2. Vérifier `configuration_systeme` : `select * from public.configuration_systeme;` → 1 ligne avec `domaine_institutionnel = 'saintjeaningenieur.com'`.
+2. Vérifier `configuration_systeme` : `select * from public.configuration_systeme;` → 1 ligne avec `domaine_institutionnel = 'saintjeaningenieur.org'`.
 3. Tester `is_email_institutionnel` :
 
 ```sql
 select
-  public.is_email_institutionnel('jean.paul@saintjeaningenieur.com')     as ok_valide,      -- true
-  public.is_email_institutionnel('jean.paul@SAINTJEANINGENIEUR.COM')    as ok_majuscules,  -- true
+  public.is_email_institutionnel('jean.paul@saintjeaningenieur.org')     as ok_valide,      -- true
+  public.is_email_institutionnel('jean.paul@SAINTJEANINGENIEUR.ORG')    as ok_majuscules,  -- true
   public.is_email_institutionnel('jean.paul@gmail.com')                 as ko_domaine,     -- false
-  public.is_email_institutionnel('jean.paul@sub.saintjeaningenieur.com') as ko_sousdomaine, -- false
-  public.is_email_institutionnel('jean.paul@bar@saintjeaningenieur.com') as ko_double_at,   -- false
+  public.is_email_institutionnel('jean.paul@sub.saintjeaningenieur.org') as ko_sousdomaine, -- false
+  public.is_email_institutionnel('jean.paul@bar@saintjeaningenieur.org') as ko_double_at,   -- false
   public.is_email_institutionnel(null)                                  as ko_null;        -- false
