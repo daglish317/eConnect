@@ -1,3 +1,4 @@
+import { createContext, useContext } from 'react';
 import { useColorScheme } from 'react-native';
 
 const light = {
@@ -17,4 +18,11 @@ const dark: Palette = {
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 } as const;
 export const radius = { sm: 8, md: 12, lg: 16 } as const;
 
-export const useTheme = (): Palette => (useColorScheme() === 'dark' ? dark : light);
+/** Permet à un écran (ex. connexion) d'imposer sa propre palette à tous les composants UI. */
+export const ThemeOverrideContext = createContext<Palette | null>(null);
+
+export const useTheme = (): Palette => {
+  const override = useContext(ThemeOverrideContext);
+  const scheme = useColorScheme();
+  return override ?? (scheme === 'dark' ? dark : light);
+};

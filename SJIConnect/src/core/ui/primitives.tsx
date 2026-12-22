@@ -28,13 +28,13 @@ export function Text({ variant = 'body', muted, color, style, children, numberOf
 }
 
 /* ---------- Écran ---------- */
-export function Screen({ children, scroll = true, refreshing, onRefresh, padded = true }: {
-  children: ReactNode; scroll?: boolean; refreshing?: boolean; onRefresh?: () => void; padded?: boolean;
+export function Screen({ children, scroll = true, refreshing, onRefresh, padded = true, background }: {
+  children: ReactNode; scroll?: boolean; refreshing?: boolean; onRefresh?: () => void; padded?: boolean; background?: string;
 }) {
   const t = useTheme();
   const pad = padded ? { padding: spacing.lg, gap: spacing.md } : undefined;
   return (
-    <SafeAreaView edges={['left', 'right', 'bottom']} style={{ flex: 1, backgroundColor: t.background }}>
+    <SafeAreaView edges={['left', 'right', 'bottom']} style={{ flex: 1, backgroundColor: background ?? t.background }}>
       {scroll ? (
         <ScrollView
           contentContainerStyle={[{ flexGrow: 1 }, pad]}
@@ -102,21 +102,30 @@ export function Button({ title, onPress, variant = 'primary', loading, disabled,
 }
 
 /* ---------- Champ de saisie ---------- */
-export function TextField({ label, error, hint, ...props }: TextInputProps & { label: string; error?: string | null; hint?: string }) {
+export function TextField({ label, error, hint, trailing, ...props }: TextInputProps & {
+  label: string; error?: string | null; hint?: string; trailing?: ReactNode;
+}) {
   const t = useTheme();
   return (
     <View style={{ gap: 4 }}>
       <Text variant="label">{label}</Text>
-      <TextInput
-        accessibilityLabel={label}
-        placeholderTextColor={t.muted}
-        autoCapitalize="none"
-        {...props}
-        style={[{
-          borderWidth: 1, borderColor: error ? t.danger : t.border, borderRadius: radius.sm, paddingHorizontal: 12,
-          paddingVertical: 10, fontSize: 15, color: t.text, backgroundColor: t.surface,
-        }, props.style]}
-      />
+      <View>
+        <TextInput
+          accessibilityLabel={label}
+          placeholderTextColor={t.muted}
+          autoCapitalize="none"
+          {...props}
+          style={[{
+            borderWidth: 1, borderColor: error ? t.danger : t.border, borderRadius: radius.sm, paddingHorizontal: 12,
+            paddingRight: trailing ? 44 : 12, paddingVertical: 10, fontSize: 15, color: t.text, backgroundColor: t.surface,
+          }, props.style]}
+        />
+        {trailing ? (
+          <View style={{ position: 'absolute', right: 10, top: 0, bottom: 0, justifyContent: 'center' }}>
+            {trailing}
+          </View>
+        ) : null}
+      </View>
       {error ? <Text variant="caption" color={t.danger}>{error}</Text> : hint ? <Text variant="caption" muted>{hint}</Text> : null}
     </View>
   );
