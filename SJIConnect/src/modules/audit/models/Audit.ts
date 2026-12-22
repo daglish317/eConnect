@@ -38,3 +38,18 @@ export const ACTION_LABELS: Record<TypeActionAudit, string> = {
   PUBLICATION: 'Publication', RETRAIT_PUBLICATION: 'Retrait de publication', REPUBLICATION: 'Republication',
   MODIFICATION_CONFIG: 'Modification de la configuration', VERIFICATION_LOT: 'Vérification de lot', CONFIGURATION: 'Configuration', AUTRE: 'Autre action',
 };
+
+/** Libellés courts utilisés dans le tableau de bord et les listes d'opérations. */
+export const ACTION_SHORT_LABELS: Record<TypeActionAudit, string> = {
+  CONNEXION: 'Connexion', DECONNEXION: 'Déconnexion', CREATION_COMPTE: 'Compte créé', MODIFICATION_COMPTE: 'Compte modifié',
+  ACTIVATION_COMPTE: 'Compte activé', DESACTIVATION_COMPTE: 'Compte désactivé',
+  REINITIALISATION_MOT_DE_PASSE: 'Mot de passe réinitialisé', CHANGEMENT_MOT_DE_PASSE: 'Mot de passe modifié',
+  IMPORT_NOTES: 'Import de notes', IMPORT_COMPTES: 'Import de comptes', LANCEMENT_VERIFICATION: 'Vérification lancée',
+  VALIDATION_NOTES: 'Notes validées', MODIFICATION_NOTE: 'Note modifiée',
+  CREATION_ANNEE_ACADEMIQUE: 'Année créée', MODIFICATION_ANNEE_ACADEMIQUE: 'Année modifiée',
+  CREATION_SEMESTRE: 'Semestre créé', MODIFICATION_SEMESTRE: 'Semestre modifié',
+  CREATION_MATIERE: 'Matière créée', MODIFICATION_MATIERE: 'Matière modifiée',
+  CREATION_PROGRAMMATION_MATIERE: 'Programmation créée', RETRAIT_PROGRAMMATION_MATIERE: 'Programmation retirée',
+  PUBLICATION: 'Résultats publiés', RETRAIT_PUBLICATION: 'Publication retirée', REPUBLICATION: 'Résultats republiés',
+  MODIFICATION_CONFIG: 'Paramètres modifiés', VERIFICATION_LOT: 'Lot vérifié', CONFIGURATION: 'Configuration', AUTRE: 'Autre action',
+};

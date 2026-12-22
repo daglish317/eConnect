@@ -103,12 +103,12 @@ export function Button({ title, onPress, variant = 'primary', loading, disabled,
 
 /* ---------- Champ de saisie ---------- */
 export function TextField({ label, error, hint, trailing, ...props }: TextInputProps & {
-  label: string; error?: string | null; hint?: string; trailing?: ReactNode;
+  label?: string; error?: string | null; hint?: string; trailing?: ReactNode;
 }) {
   const t = useTheme();
   return (
     <View style={{ gap: 4 }}>
-      <Text variant="label">{label}</Text>
+      {label ? <Text variant="label">{label}</Text> : null}
       <View>
         <TextInput
           accessibilityLabel={label}

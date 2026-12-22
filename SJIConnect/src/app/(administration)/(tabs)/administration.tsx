@@ -1,2 +1,1 @@
-import { AdminAccueil } from '@/modules/dashboard/views/menus';
-export default AdminAccueil;
+export { default } from '@/modules/dashboard/views/AdminDashboardScreen';
