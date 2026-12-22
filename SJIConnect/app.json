@@ -4,40 +4,41 @@
     "slug": "SJIConnect",
     "version": "1.0.0",
     "orientation": "portrait",
-<<<<<<< Updated upstream
-    "icon": "./assets/images/icon.png",
-=======
     "runtimeVersion": {
       "policy": "appVersion"
     },
-    "icon": "./assets/images/login-logo.webp",
->>>>>>> Stashed changes
+    "icon": "./assets/images/login-logo.png",
     "scheme": "sjiconnect",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/images/login-logo.png"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "backgroundColor": "#0E1E36",
+        "foregroundImage": "./assets/images/login-logo.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.saintjeaningenieur.sjiconnect"
     },
     "web": {
       "output": "server",
-      "favicon": "./assets/images/login-logo.webp"
+      "favicon": "./assets/images/login-logo.png"
     },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
-          "image": "./assets/images/login-logo.webp",
-          "imageWidth": 76
+          "backgroundColor": "#0E1E36",
+          "image": "./assets/images/login-logo.png",
+          "imageWidth": 120
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#1F4E8C"
         }
       ]
     ],
