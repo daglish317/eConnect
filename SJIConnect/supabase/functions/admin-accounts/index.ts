@@ -26,6 +26,47 @@ function motDePasseTemporaire(): string {
   return Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("") + "!7";
 }
 
+class EchecEnvoiIdentifiants extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "EchecEnvoiIdentifiants";
+  }
+}
+
+function echapperHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+}
+
+async function envoyerIdentifiants(email: string, nom: string, motDePasse: string): Promise<void> {
+  const apiKey = Deno.env.get("BREVO_API_KEY");
+  const senderEmail = Deno.env.get("BREVO_SENDER_EMAIL");
+  const senderName = Deno.env.get("BREVO_SENDER_NAME");
+  if (!apiKey || !senderEmail || !senderName) throw new EchecEnvoiIdentifiants("L'envoi des e-mails n'est pas configuré. Contactez l'administrateur technique.");
+
+  const safeName = echapperHtml(nom);
+  const safePassword = echapperHtml(motDePasse);
+  const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: { "api-key": apiKey, "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({
+      sender: { email: senderEmail, name: senderName },
+      to: [{ email, name: nom }],
+      subject: "Vos identifiants SJIConnect",
+      textContent: `Bonjour ${nom},\n\nVotre compte SJIConnect a été créé.\nE-mail : ${email}\nMot de passe temporaire : ${motDePasse}\n\nVous devrez choisir un nouveau mot de passe lors de votre première connexion.`,
+      htmlContent: `<p>Bonjour ${safeName},</p><p>Votre compte SJIConnect a été créé.</p><p><strong>E-mail :</strong> ${echapperHtml(email)}<br><strong>Mot de passe temporaire :</strong> ${safePassword}</p><p>Vous devrez choisir un nouveau mot de passe lors de votre première connexion.</p>`,
+    }),
+  });
+  if (!response.ok) {
+    throw new EchecEnvoiIdentifiants("L'e-mail d'identifiants n'a pas pu être envoyé. Vérifiez la configuration e-mail puis réessayez.");
+  }
+}
+
+function verifierConfigurationEmail(): void {
+  if (!Deno.env.get("BREVO_API_KEY") || !Deno.env.get("BREVO_SENDER_EMAIL") || !Deno.env.get("BREVO_SENDER_NAME")) {
+    throw new HttpError(503, "L'envoi des e-mails n'est pas configuré. Contactez l'administrateur technique.");
+  }
+}
+
 async function exigerAdministrateur(db: SupabaseClient): Promise<string> {
   const { data: role, error } = await db.rpc("current_user_role");
   if (error) throw new HttpError(401, "Session invalide");
@@ -35,9 +76,9 @@ async function exigerAdministrateur(db: SupabaseClient): Promise<string> {
 }
 
 async function utilisateurAuthId(db: SupabaseClient, utilisateurId: string) {
-  const { data, error } = await db.from("utilisateur").select("id, auth_user_id, email, role").eq("id", utilisateurId).single();
+  const { data, error } = await db.from("utilisateur").select("id, auth_user_id, email, nom, role").eq("id", utilisateurId).single();
   if (error || !data) throw new HttpError(404, "Compte introuvable");
-  return data as { id: string; auth_user_id: string | null; email: string; role: Role };
+  return data as { id: string; auth_user_id: string | null; email: string; nom: string; role: Role };
 }
 
 type Creation = {
@@ -54,14 +95,17 @@ async function creerCompte(db: SupabaseClient, admin: SupabaseClient, c: Creatio
   });
   if (authErr || !auth.user) throw new HttpError(400, `Création du compte d'authentification impossible : ${authErr?.message}`);
 
-  const rollback = async () => { await admin.auth.admin.deleteUser(auth.user!.id); };
+  const rollback = async (utilisateurId?: string) => {
+    if (utilisateurId) await db.from("utilisateur").delete().eq("id", utilisateurId);
+    await admin.auth.admin.deleteUser(auth.user!.id);
+  };
   const { data: util, error: utilErr } = await db.from("utilisateur").insert({
     auth_user_id: auth.user.id,
     email,
     nom: c.nom.trim(),
     role: c.role,
     // RG-04 / UC-C-27 / UC-A-14 : changement obligatoire à la première connexion des comptes de gestion.
-    doit_changer_mot_de_passe: c.role !== "ETUDIANT",
+    doit_changer_mot_de_passe: true,
     cree_par: c.createdBy,
     lot_creation_id: c.lotCreationId ?? null,
   }).select("id").single();
@@ -73,12 +117,18 @@ async function creerCompte(db: SupabaseClient, admin: SupabaseClient, c: Creatio
     });
     if (etuErr) {
       // L'insertion de l'utilisateur est annulée par suppression de l'utilisateur Auth (FK SET NULL) puis de la ligne.
-      await rollback();
-      await admin.from("utilisateur").delete().eq("id", util.id);
+      await rollback(util.id as string);
       throw new HttpError(400, etuErr.message);
     }
   }
-  return { utilisateurId: util.id as string, email, motDePasseTemporaire: motDePasse };
+  try {
+    await envoyerIdentifiants(email, c.nom.trim(), motDePasse);
+  } catch (e) {
+    await rollback(util.id as string);
+    if (e instanceof EchecEnvoiIdentifiants) throw new HttpError(502, e.message);
+    throw new HttpError(502, "L'e-mail d'identifiants n'a pas pu être envoyé. Le compte a été annulé.");
+  }
+  return { utilisateurId: util.id as string, email };
 }
 
 async function importerComptes(db: SupabaseClient, admin: SupabaseClient, acteur: string, body: Record<string, unknown>) {
@@ -104,7 +154,6 @@ async function importerComptes(db: SupabaseClient, admin: SupabaseClient, acteur
 
   const vus = new Set<string>();
   const matricules = new Set<string>();
-  const identifiants: { email: string; motDePasseTemporaire: string; nom: string }[] = [];
   let reussies = 0, erreurs = 0;
 
   for (let i = 0; i < lignes.length; i++) {
@@ -138,18 +187,17 @@ async function importerComptes(db: SupabaseClient, admin: SupabaseClient, acteur
 
     if (!motif) {
       try {
-        const r = await creerCompte(db, admin, {
+        await creerCompte(db, admin, {
           email, nom, role, matricule, programme: l.programme?.trim(), niveau: l.niveau?.trim(),
           lotCreationId: lotId as string, createdBy: acteur,
         });
         vus.add(email);
         if (role === "ETUDIANT") matricules.add(matricule);
-        identifiants.push({ email: r.email, nom, motDePasseTemporaire: r.motDePasseTemporaire });
         reussies++;
         continue;
       } catch (e) {
-        motif = /email/i.test(String(e)) ? "EMAIL_DUPLIQUE" : /matricule/i.test(String(e)) ? "MATRICULE_DUPLIQUE" : "FORMAT_INVALIDE";
-        champ = motif === "MATRICULE_DUPLIQUE" ? "matricule" : motif === "EMAIL_DUPLIQUE" ? "email" : "ligne";
+        motif = e instanceof EchecEnvoiIdentifiants ? "AUTRE" : /email/i.test(String(e)) ? "EMAIL_DUPLIQUE" : /matricule/i.test(String(e)) ? "MATRICULE_DUPLIQUE" : "FORMAT_INVALIDE";
+        champ = e instanceof EchecEnvoiIdentifiants ? "email" : motif === "MATRICULE_DUPLIQUE" ? "matricule" : motif === "EMAIL_DUPLIQUE" ? "email" : "ligne";
       }
     }
     await erreur(num, champ, motif!, l);
@@ -160,7 +208,7 @@ async function importerComptes(db: SupabaseClient, admin: SupabaseClient, acteur
     p_lot_id: lotId, p_nombre_lignes: lignes.length, p_reussies: reussies, p_erreurs: erreurs,
   });
   if (finErr) throw new HttpError(500, finErr.message);
-  return { lotId, reussies, erreurs, identifiants };
+  return { lotId, reussies, erreurs };
 }
 
 Deno.serve(async (req) => {
@@ -225,6 +273,7 @@ Deno.serve(async (req) => {
       }
 
       case "reset_password": {
+        verifierConfigurationEmail();
         const cible = await utilisateurAuthId(db, body.utilisateur_id);
         if (!cible.auth_user_id) throw new HttpError(400, "Compte sans authentification associée");
         const motDePasse = motDePasseTemporaire();
@@ -232,10 +281,15 @@ Deno.serve(async (req) => {
         if (error) throw new HttpError(400, error.message);
         const { error: e2 } = await db.from("utilisateur").update({ doit_changer_mot_de_passe: true }).eq("id", cible.id);
         if (e2) throw new HttpError(400, e2.message);
+        try {
+          await envoyerIdentifiants(cible.email, cible.nom, motDePasse);
+        } catch {
+          throw new HttpError(502, "Le mot de passe a été réinitialisé, mais l'e-mail n'a pas pu être envoyé. Configurez l'envoi e-mail puis réinitialisez-le à nouveau.");
+        }
         await db.rpc("journaliser_evenement", {
           p_type_action: "REINITIALISATION_MOT_DE_PASSE", p_cible_type: "utilisateur", p_cible_id: cible.id,
         });
-        return json({ ok: true, motDePasseTemporaire: motDePasse });
+        return json({ ok: true });
       }
 
       case "import_accounts":

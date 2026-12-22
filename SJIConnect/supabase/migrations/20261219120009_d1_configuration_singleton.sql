@@ -27,5 +27,5 @@ create trigger trg_configuration_systeme_date_modification
 -- Ligne initiale de configuration (singleton).
 -- À adapter : domaine institutionnel réel de SJI.
 insert into public.configuration_systeme (id, domaine_institutionnel, politique_hors_ligne)
-values ('00000000-0000-0000-0000-000000000001', 'saintjeaningenieur.com', 'INTERDITE')
+values ('00000000-0000-0000-0000-000000000001', 'saintjeaningenieur.org', 'INTERDITE')
 on conflict (id) do nothing;

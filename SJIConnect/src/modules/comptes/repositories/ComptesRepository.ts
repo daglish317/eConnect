@@ -78,13 +78,13 @@ export class ComptesRepository {
   }
 
   creer = (c: NouveauCompte) =>
-    appelerFonction<{ email: string; motDePasseTemporaire: string }>({ action: 'create_account', ...c });
+    appelerFonction<{ email: string }>({ action: 'create_account', ...c });
   modifier = (id: string, patch: { nom?: string; email?: string; matricule?: string; programme?: string; niveau?: string }) =>
     appelerFonction<{ ok: true }>({ action: 'update_account', utilisateur_id: id, ...patch });
   definirStatut = (id: string, statut: 'ACTIF' | 'DESACTIVE') =>
     appelerFonction<{ ok: true }>({ action: 'set_status', utilisateur_id: id, statut });
   reinitialiserMotDePasse = (id: string) =>
-    appelerFonction<{ motDePasseTemporaire: string }>({ action: 'reset_password', utilisateur_id: id });
+    appelerFonction<{ ok: true }>({ action: 'reset_password', utilisateur_id: id });
   importer = (body: Record<string, unknown>) => appelerFonction<ResultatImportComptes>({ action: 'import_accounts', ...body });
 }
 

@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+﻿import { StyleSheet, View } from 'react-native';
 import { AsyncBoundary, Banner, Button, Card, Screen, Segmented, Text, TextField } from '@/core/ui';
 import { formatDateTime } from '@/core/utils/format';
 import { AdminHeader } from '@/modules/dashboard/components/AdminHeader';
@@ -17,14 +17,15 @@ export default function ConfigurationScreen() {
             <Card style={styles.card}>
               <Text style={styles.cardTitle}>Domaine institutionnel</Text>
               <TextField
-                placeholder="@sji.edu"
+                placeholder="@saintjeaningenieur.org"
                 value={vm.domaine ? `@${vm.domaine}` : ''}
                 onChangeText={(value) => vm.setDomaine(value.replace(/^@+/, ''))}
                 keyboardType="url"
+                autoCapitalize="none"
                 style={styles.domainInput}
               />
               <Text style={styles.caption}>
-                Seules les adresses de ce domaine peuvent être utilisées.
+                Seules les adresses de ce domaine peuvent être utilisées (UC-A-09).
               </Text>
             </Card>
 

@@ -20,7 +20,7 @@ export type NouveauCompte = {
 export interface Identifiant { email: string; nom?: string; motDePasseTemporaire: string }
 
 export interface ResultatImportComptes {
-  lotId: string; reussies: number; erreurs: number; identifiants: Identifiant[];
+  lotId: string; reussies: number; erreurs: number;
 }
 
 export type FiltreComptes = { role: Role | 'TOUS'; statut: StatutCompte | 'TOUS'; recherche: string };

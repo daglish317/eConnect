@@ -2,7 +2,6 @@ import { useRouter } from 'expo-router';
 import { Banner, Button, Card, Row, Screen, Segmented, SectionTitle, Text } from '@/core/ui';
 import { comptesSchema } from '../schemas/comptesSchema';
 import { useImportComptesViewModel } from '../viewmodels/useImportComptesViewModel';
-import { IdentifiantsCard } from './IdentifiantsCard';
 
 export default function ImportComptesScreen() {
   const vm = useImportComptesViewModel();
@@ -34,7 +33,7 @@ export default function ImportComptesScreen() {
       {vm.resultat ? (
         <>
           <Banner tone={vm.resultat.erreurs > 0 ? 'warning' : 'success'} message={`${vm.resultat.reussies} compte(s) créé(s), ${vm.resultat.erreurs} ligne(s) rejetée(s).`} />
-          <IdentifiantsCard items={vm.resultat.identifiants} />
+          {vm.resultat.reussies > 0 ? <Banner tone="info" message="Les identifiants des comptes créés ont été envoyés à leurs adresses e-mail." /> : null}
           {vm.resultat.erreurs > 0 ? <Button title="Voir le rapport d'erreurs" variant="secondary" onPress={() => router.push({ pathname: '/lot-comptes/[id]', params: { id: vm.resultat!.lotId } })} /> : null}
         </>
       ) : null}

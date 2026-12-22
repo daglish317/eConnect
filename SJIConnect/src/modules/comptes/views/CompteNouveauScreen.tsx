@@ -1,14 +1,12 @@
 import { Banner, Button, Card, Screen, Segmented, Text, TextField } from '@/core/ui';
 import { useCompteFormViewModel } from '../viewmodels/useCompteFormViewModel';
-import { IdentifiantsCard } from './IdentifiantsCard';
 
 export default function CompteNouveauScreen() {
   const vm = useCompteFormViewModel();
-  if (vm.identifiant) {
+  if (vm.emailCree) {
     return (
       <Screen>
-        <Banner tone="success" message={`Compte créé pour ${vm.identifiant.email}.`} />
-        <IdentifiantsCard items={[vm.identifiant]} />
+        <Banner tone="success" message={`Compte créé pour ${vm.emailCree}. Les identifiants ont été envoyés à cette adresse.`} />
         <Button title="Créer un autre compte" variant="secondary" onPress={vm.nouveau} />
       </Screen>
     );
@@ -31,7 +29,7 @@ export default function CompteNouveauScreen() {
             <TextField label="Niveau" value={vm.form.niveau} onChangeText={(niveau) => set({ niveau })} />
           </>
         ) : (
-          <Banner tone="info" message="Un mot de passe temporaire est généré ; le titulaire devra le changer à sa première connexion." />
+          <Banner tone="info" message="Un mot de passe temporaire sera envoyé par e-mail. Son changement sera obligatoire à la première connexion." />
         )}
         {vm.error ? <Banner tone="danger" message={vm.error} /> : null}
         <Button title="Créer le compte" onPress={vm.submit} loading={vm.saving} />

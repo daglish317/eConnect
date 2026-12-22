@@ -55,8 +55,8 @@ describe('référentiel (D2)', () => {
     expect(validateMatiere({ code: 'A', intitule: 'B', credits: '2,5' })?.credits).toBeDefined();
   });
   it('contrôle le domaine institutionnel', () => {
-    expect(validateDomaine('saintjeaningenieur.com')).toBeNull();
-    expect(validateDomaine('@saintjeaningenieur.com')).toMatch(/sans « @ »/);
+    expect(validateDomaine('saintjeaningenieur.org')).toBeNull();
+    expect(validateDomaine('@saintjeaningenieur.org')).toMatch(/sans « @ »/);
     expect(validateDomaine('invalide')).toBeTruthy();
     expect(validateDomaine('')).toBeTruthy();
   });

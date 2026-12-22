@@ -54,6 +54,6 @@ const DOMAIN_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])
 export function validateDomaine(domaine: string): string | null {
   const d = domaine.trim().toLowerCase();
   if (!d) return 'Le domaine est obligatoire.';
-  if (d.includes('@')) return 'Saisissez le domaine seul, sans « @ » (ex. saintjeaningenieur.com).';
-  return DOMAIN_RE.test(d) ? null : 'Domaine invalide (ex. saintjeaningenieur.com).';
+  if (d.includes('@')) return 'Saisissez le domaine seul, sans « @ » (ex. saintjeaningenieur.org).';
+  return DOMAIN_RE.test(d) ? null : 'Domaine invalide (ex. saintjeaningenieur.org).';
 }

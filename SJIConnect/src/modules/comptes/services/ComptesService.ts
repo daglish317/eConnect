@@ -4,7 +4,7 @@ import { Role } from '@/core/types/enums';
 import { importEngine, ImportEngine, PreparedImport } from '@/modules/imports/services/ImportEngine';
 import { isEmailFormatValid } from '@/modules/auth/services/passwordPolicy';
 import { validerNouveauCompte } from './comptesRules';
-import { Compte, FiltreComptes, Identifiant, NouveauCompte, ResultatImportComptes } from '../models/Compte';
+import { Compte, FiltreComptes, NouveauCompte, ResultatImportComptes } from '../models/Compte';
 import { comptesSchema } from '../schemas/comptesSchema';
 import { ComptesRepository, comptesRepository, StatistiquesComptes } from '../repositories/ComptesRepository';
 
@@ -19,11 +19,11 @@ export class ComptesService {
   obtenir = (id: string) => this.repo.obtenir(id);
   statistiques = (): Promise<StatistiquesComptes> => this.repo.statistiques();
 
-  async creer(c: NouveauCompte): Promise<Identifiant> {
+  async creer(c: NouveauCompte): Promise<{ email: string }> {
     const message = validerNouveauCompte(c);
     if (message) throw new AppError('VALIDATION', message);
     const r = await this.repo.creer({ ...c, email: c.email.trim().toLowerCase() });
-    return { email: r.email, nom: c.nom, motDePasseTemporaire: r.motDePasseTemporaire };
+    return { email: r.email };
   }
 
   async modifier(compte: Compte, patch: { nom: string; email: string; matricule?: string; programme?: string; niveau?: string }): Promise<void> {
@@ -37,9 +37,8 @@ export class ComptesService {
     return this.repo.definirStatut(compte.id, compte.statut === 'ACTIF' ? 'DESACTIVE' : 'ACTIF');
   }
 
-  async reinitialiser(compte: Compte): Promise<Identifiant> {
-    const r = await this.repo.reinitialiserMotDePasse(compte.id);
-    return { email: compte.email, nom: compte.nom, motDePasseTemporaire: r.motDePasseTemporaire };
+  async reinitialiser(compte: Compte): Promise<void> {
+    await this.repo.reinitialiserMotDePasse(compte.id);
   }
 
   analyserFichier(file: PickedFile, role: Extract<Role, 'ETUDIANT' | 'COORDONNATEUR'>): PreparedImport {
