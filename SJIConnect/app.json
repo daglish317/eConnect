@@ -4,7 +4,14 @@
     "slug": "SJIConnect",
     "version": "1.0.0",
     "orientation": "portrait",
+<<<<<<< Updated upstream
     "icon": "./assets/images/icon.png",
+=======
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "icon": "./assets/images/login-logo.webp",
+>>>>>>> Stashed changes
     "scheme": "sjiconnect",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -21,7 +28,7 @@
     },
     "web": {
       "output": "server",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/login-logo.webp"
     },
     "plugins": [
       "expo-router",
@@ -29,7 +36,7 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#208AEF",
-          "image": "./assets/images/splash-icon.png",
+          "image": "./assets/images/login-logo.webp",
           "imageWidth": 76
         }
       ]
