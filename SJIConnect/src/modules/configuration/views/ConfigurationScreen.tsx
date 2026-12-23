@@ -1,4 +1,4 @@
-﻿import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { AsyncBoundary, Banner, Button, Card, Screen, Segmented, Text, TextField } from '@/core/ui';
 import { formatDateTime } from '@/core/utils/format';
 import { AdminHeader } from '@/modules/dashboard/components/AdminHeader';
