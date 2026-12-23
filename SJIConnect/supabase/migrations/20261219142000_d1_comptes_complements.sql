@@ -174,7 +174,7 @@ $$;
 revoke all on function public.marquer_mot_de_passe_change() from public, anon;
 grant execute on function public.marquer_mot_de_passe_change() to authenticated;
 
--- 6) Préférence de réception push (UC-E-20).
+-- 6) Préférence de réception push.
 create or replace function public.definir_preference_push(p_active boolean)
 returns void
 language plpgsql

@@ -11,13 +11,13 @@ export default function ConfigurationScreen() {
           <>
             <Card>
               <Text variant="subtitle">Domaine institutionnel autorisé</Text>
-              <Text variant="caption" muted>Seules les adresses de ce domaine peuvent se connecter (UC-A-09).</Text>
+              <Text variant="caption" muted>Seules les adresses de ce domaine peuvent se connecter.</Text>
               <TextField label="Domaine" value={vm.domaine} onChangeText={vm.setDomaine} keyboardType="url" placeholder="saintjeaningenieur.org" />
             </Card>
             <Card>
               <Text variant="subtitle">Consultation hors ligne</Text>
               <Text variant="caption" muted>
-                Autorisée : les étudiants peuvent relire leurs résultats synchronisés sans connexion. Interdite : aucune donnée n'est conservée sur l'appareil (UC-A-11).
+                Autorisée : les étudiants peuvent relire leurs résultats synchronisés sans connexion. Interdite : aucune donnée n'est conservée sur l'appareil.
               </Text>
               <Segmented
                 options={[{ value: 'AUTORISEE', label: 'Autorisée' }, { value: 'INTERDITE', label: 'Interdite' }]}

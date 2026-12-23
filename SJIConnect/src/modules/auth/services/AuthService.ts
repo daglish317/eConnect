@@ -14,7 +14,7 @@ export type RestoreResult =
 export class AuthService {
   constructor(private readonly repo: AuthRepository = authRepository) {}
 
-  /** Charge le profil et refuse les comptes inexistants ou désactivés (UC-E-03). */
+  /** Charge le profil et refuse les comptes inexistants ou désactivés. */
   private async chargerProfilActif(authUserId: string): Promise<ProfilUtilisateur> {
     const profil = await this.repo.fetchProfil(authUserId);
     if (!profil) {

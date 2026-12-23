@@ -54,7 +54,7 @@ begin
   perform t.as_user('etu2');
   assert t.n('select 1 from public.notification') = 1 and (select destinataire_id from public.notification) = t.uid('etu2'), 'etu2 : seulement sa notification';
 
-  -- Correction impossible tant que la publication est active (UC-C-21)
+  -- Correction impossible tant que la publication est active
   perform t.as_user('coord');
   select id into v_note from public.note where etudiant_id = (select id from public.etudiant where matricule='SJI001');
   assert t.fails(format('update public.note set valeur=15 where id=%L', v_note)) like 'Retirez d''abord la publication%', 'note publiée non modifiable';
@@ -94,7 +94,7 @@ begin
   assert t.fails('truncate public.journal_audit') like '%en ajout seul%', 'RG-12 : truncate bloqué';
   assert not exists (select 1 from information_schema.columns where table_name='journal_audit' and column_name='adresse_ip'), 'RG-17 : aucune adresse IP';
 
-  -- Journalisation des événements de session (UC-A-13)
+  -- Journalisation des événements de session
   perform t.as_user('etu1');
   perform public.journaliser_evenement('CONNEXION');
   assert t.fails($f$select public.journaliser_evenement('PUBLICATION')$f$) is not null, 'type d''événement non autorisé';

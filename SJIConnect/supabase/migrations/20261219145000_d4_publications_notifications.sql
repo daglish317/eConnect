@@ -2,7 +2,7 @@
 -- Écarts corrigés par rapport au cahier :
 --   * RG-10 : « seules des notes validées peuvent être publiées » n'était pas contrôlé
 --             (seul le lot optionnel l'était)                       -> trigger sur les notes du semestre.
---   * Aucune notification créée à la publication (UC-E-18)           -> trigger de création.
+--   * Aucune notification créée à la publication                      -> trigger de création.
 --   * La republication doit créer un NOUVEL enregistrement (cycle de vie) -> RETIREE -> ACTIVE interdit.
 --   * Les publications doivent être créées par le coordonnateur (RG-02) -> RPC, plus d'insert direct.
 --   * Notification.titre absent du modèle                            -> colonne ajoutée.

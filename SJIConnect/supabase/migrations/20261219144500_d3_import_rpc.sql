@@ -254,7 +254,7 @@ begin
       end if;
     end if;
 
-    -- 3) Cohérence semestre / année (UC-C-12)
+    -- 3) Cohérence semestre / année
     if v_motif is null and v_sem not in ('S1', 'S2') then v_motif := 'SEMESTRE_INVALIDE'; v_champ := 'semestre'; end if;
     if v_motif is null then
       select id into v_annee_id from public.annee_academique where lower(libelle) = lower(v_annee);
@@ -266,7 +266,7 @@ begin
       if v_semestre is null then v_motif := 'SEMESTRE_INVALIDE'; v_champ := 'semestre'; end if;
     end if;
 
-    -- 4) Étudiant (UC-C-09), matière et programmation (UC-C-10)
+    -- 4) Étudiant, matière et programmation
     if v_motif is null then
       select id into v_etudiant from public.etudiant where matricule = v_matricule;
       if v_etudiant is null then v_motif := 'MATRICULE_INCONNU'; v_champ := 'matricule'; end if;
@@ -281,7 +281,7 @@ begin
       if v_pm is null then v_motif := 'MATIERE_INCONNUE'; v_champ := 'code_matiere'; end if;
     end if;
 
-    -- 5) Doublons (RG-08) : fichier lui-même ou notes déjà enregistrées (UC-C-13)
+    -- 5) Doublons (RG-08) : fichier lui-même ou notes déjà enregistrées
     if v_motif is null and exists (
       select 1 from public.note
       where etudiant_id = v_etudiant and programmation_matiere_id = v_pm

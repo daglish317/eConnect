@@ -14,19 +14,21 @@ function RootNavigator() {
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Protected guard={!authenticated}>
+      <Stack.Screen name="index" />
+      <Stack.Screen name="confidentialite" />
+      <Stack.Protected guard={!authenticated} redirectTo="index">
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
-      <Stack.Protected guard={authenticated}>
+      <Stack.Protected guard={authenticated} redirectTo="index">
         <Stack.Screen name="changer-mot-de-passe" options={{ headerShown: true, title: 'Mot de passe', headerBackVisible: !mustChangePassword, gestureEnabled: !mustChangePassword }} />
       </Stack.Protected>
-      <Stack.Protected guard={ready && role === 'ETUDIANT'}>
+      <Stack.Protected guard={ready && role === 'ETUDIANT'} redirectTo="index">
         <Stack.Screen name="(etudiant)" />
       </Stack.Protected>
-      <Stack.Protected guard={ready && role === 'COORDONNATEUR'}>
+      <Stack.Protected guard={ready && role === 'COORDONNATEUR'} redirectTo="index">
         <Stack.Screen name="(coordonnateur)" />
       </Stack.Protected>
-      <Stack.Protected guard={ready && role === 'ADMINISTRATEUR'}>
+      <Stack.Protected guard={ready && role === 'ADMINISTRATEUR'} redirectTo="index">
         <Stack.Screen name="(administration)" />
       </Stack.Protected>
     </Stack>

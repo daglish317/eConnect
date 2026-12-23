@@ -20,7 +20,7 @@ begin
   select count(*) into v_n from public.notifications_a_envoyer();
   assert v_n = 2, 'deux (notification, jeton) à envoyer';
 
-  -- Préférence push respectée (UC-E-20)
+  -- Préférence push respectée
   perform t.as_pg();
   update public.utilisateur set preference_push = false where id = v_etu2;
   perform t.as_service();

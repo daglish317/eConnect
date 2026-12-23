@@ -14,7 +14,7 @@ export class AppareilRepository {
     if (error) throw mapError(error);
   }
 
-  /** Préférence de réception push (UC-E-20), partagée avec D4 qui la respecte à l'envoi. */
+  /** Préférence de réception push, partagée avec D4 qui la respecte à l'envoi. */
   async definirPreferencePush(active: boolean): Promise<void> {
     const { error } = await supabase.rpc('definir_preference_push', { p_active: active });
     if (error) throw mapError(error);

@@ -19,7 +19,7 @@ const toCompte = (r: Row): Compte => {
 
 /** Appelle l'Edge Function admin-accounts (API Auth admin côté serveur) et traduit ses erreurs. */
 async function appelerFonction<T>(body: Record<string, unknown>): Promise<T> {
-  const { data, error } = await supabase.functions.invoke('admin-accounts', { body });
+  const { data, error } = await supabase.functions.invoke('admin-accounts', { body, timeout: 20_000 });
   if (error) {
     const ctx = (error as { context?: Response }).context;
     if (ctx && typeof ctx.json === 'function') {

@@ -113,5 +113,5 @@ revoke insert, update, delete on public.envoi_notification from authenticated;
 -- Fonctions : seules celles explicitement ouvertes restent appelables.
 revoke execute on all functions in schema public from anon;
 alter default privileges in schema public revoke execute on functions from anon;
--- Vérification du domaine avant connexion (UC-E-02) : information non sensible.
+-- Vérification du domaine avant connexion : information non sensible.
 grant execute on function public.is_email_institutionnel(text) to anon;

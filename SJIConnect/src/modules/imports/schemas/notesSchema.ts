@@ -1,6 +1,6 @@
 import { ImportSchema } from '@/core/import/schema';
 
-/** Colonnes attendues pour un import de notes (UC-C-07). Alias tolérés pour les en-têtes courants. */
+/** Colonnes attendues pour un import de notes. Alias tolérés pour les en-têtes courants. */
 export const NOTES_SCHEMA: ImportSchema = {
   name: 'notes',
   columns: [

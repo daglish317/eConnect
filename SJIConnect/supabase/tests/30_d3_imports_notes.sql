@@ -58,7 +58,7 @@ begin
   assert t.fails($f$update public.note set statut='VALIDEE'$f$) is not null, 'changement de statut direct refusé';
   assert t.fails($f$update public.lot_import set statut_lot_import='VALIDE'$f$) is not null, 'changement de statut de lot direct refusé';
 
-  -- Correction avant validation (UC-C-16)
+  -- Correction avant validation
   select id into v_note from public.note where ligne_source=3;
   update public.note set valeur = 13 where id = v_note;
   assert (select valeur from public.note where id=v_note) = 13, 'correction en brouillon';

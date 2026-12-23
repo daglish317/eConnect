@@ -24,6 +24,7 @@ export function AccountSection() {
         <Text muted>{profil.email}</Text>
       </Card>
       <Button title="Changer mon mot de passe" variant="secondary" onPress={() => router.push('/changer-mot-de-passe')} />
+      <Button title="Confidentialité" variant="secondary" onPress={() => router.push('/confidentialite')} />
       <Button title="Se déconnecter" variant="danger" onPress={confirmLogout} />
     </>
   );

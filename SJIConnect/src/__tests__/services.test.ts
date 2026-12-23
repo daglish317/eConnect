@@ -144,7 +144,7 @@ describe('ResultatsService (cache hors ligne)', () => {
     expect(r.snapshot.semestres[0].ues[0]).toMatchObject({ code: 'MAT101', moyenneIndicative: 12 });
     expect(store.has('sji:resultats:u1')).toBe(true);
   });
-  it('hors ligne : sert le cache si la politique l\'autorise (UC-E-22)', async () => {
+  it('hors ligne : sert le cache si la politique l\'autorise', async () => {
     await (await make(repo('AUTORISEE'))).charger('u1', true);
     const r = await (await make(repo('AUTORISEE', true))).charger('u1', false);
     expect(r.source).toBe('CACHE');

@@ -2,7 +2,7 @@
 -- RG-13 : une notification enregistrée en base n'est PAS considérée comme envoyée ;
 --         chaque tentative est tracée dans envoi_notification.
 -- Remplace les fonctions initiales qui marquaient toute notification « REUSSI » sans tenir
--- compte du résultat FCM, ignoraient la préférence de l'utilisateur (UC-E-20) et ne
+-- compte du résultat FCM, ignoraient la préférence de l'utilisateur et ne
 -- bornaient pas les tentatives.
 
 drop function if exists public.notifications_a_envoyer();

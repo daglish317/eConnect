@@ -23,7 +23,7 @@
       "package": "com.saintjeaningenieur.sjiconnect"
     },
     "web": {
-      "output": "server",
+      "output": "single",
       "favicon": "./assets/images/login-logo.png"
     },
     "plugins": [

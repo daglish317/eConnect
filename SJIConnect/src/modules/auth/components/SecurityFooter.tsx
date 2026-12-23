@@ -1,5 +1,6 @@
 import { Feather } from '@expo/vector-icons';
-import { StyleSheet, View } from 'react-native';
+import { Link } from 'expo-router';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/core/ui';
 import { useLoginPalette } from '../theme/loginTheme';
 
@@ -12,10 +13,17 @@ export function SecurityFooter() {
       <Text variant="caption" muted>Accès sécurisé</Text>
       <Text variant="caption" muted>·</Text>
       <Text variant="caption" muted>SJI Connect v1.0</Text>
+      <Text variant="caption" muted>·</Text>
+      <Link href="/confidentialite" asChild>
+        <Pressable accessibilityRole="link">
+          <Text variant="caption" color={palette.brand} style={styles.link}>Confidentialité</Text>
+        </Pressable>
+      </Link>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingTop: 24 },
+  link: { fontWeight: '600' },
 });

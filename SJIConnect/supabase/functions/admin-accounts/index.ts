@@ -45,19 +45,46 @@ async function envoyerIdentifiants(email: string, nom: string, motDePasse: strin
 
   const safeName = echapperHtml(nom);
   const safePassword = echapperHtml(motDePasse);
-  const response = await fetch("https://api.brevo.com/v3/smtp/email", {
-    method: "POST",
-    headers: { "api-key": apiKey, "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify({
-      sender: { email: senderEmail, name: senderName },
-      to: [{ email, name: nom }],
-      subject: "Vos identifiants SJIConnect",
-      textContent: `Bonjour ${nom},\n\nVotre compte SJIConnect a été créé.\nE-mail : ${email}\nMot de passe temporaire : ${motDePasse}\n\nVous devrez choisir un nouveau mot de passe lors de votre première connexion.`,
-      htmlContent: `<p>Bonjour ${safeName},</p><p>Votre compte SJIConnect a été créé.</p><p><strong>E-mail :</strong> ${echapperHtml(email)}<br><strong>Mot de passe temporaire :</strong> ${safePassword}</p><p>Vous devrez choisir un nouveau mot de passe lors de votre première connexion.</p>`,
-    }),
-  });
+  let response: Response;
+  try {
+    response = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: { "api-key": apiKey, "Content-Type": "application/json", Accept: "application/json" },
+      signal: AbortSignal.timeout(12_000),
+      body: JSON.stringify({
+        sender: { email: senderEmail, name: senderName },
+        to: [{ email, name: nom }],
+        subject: "Vos identifiants SJIConnect",
+        textContent: `Bonjour ${nom},\n\nVotre compte SJIConnect a été créé.\nE-mail : ${email}\nMot de passe temporaire : ${motDePasse}\n\nVous devrez choisir un nouveau mot de passe lors de votre première connexion.`,
+        htmlContent: `<p>Bonjour ${safeName},</p><p>Votre compte SJIConnect a été créé.</p><p><strong>E-mail :</strong> ${echapperHtml(email)}<br><strong>Mot de passe temporaire :</strong> ${safePassword}</p><p>Vous devrez choisir un nouveau mot de passe lors de votre première connexion.</p>`,
+      }),
+    });
+  } catch (error) {
+    const reason = error instanceof Error ? error.message.slice(0, 240) : "Erreur réseau inconnue";
+    console.error(`[admin-accounts] Appel Brevo impossible: ${reason}`);
+    throw new EchecEnvoiIdentifiants("Brevo est injoignable. Le compte n'a pas été créé ; vérifiez la connexion puis réessayez.");
+  }
   if (!response.ok) {
-    throw new EchecEnvoiIdentifiants("L'e-mail d'identifiants n'a pas pu être envoyé. Vérifiez la configuration e-mail puis réessayez.");
+    const responseBody = await response.text();
+    let providerCode = "";
+    let providerMessage = "";
+    try {
+      const payload = JSON.parse(responseBody) as { code?: unknown; message?: unknown };
+      providerCode = typeof payload.code === "string" ? payload.code : "";
+      providerMessage = typeof payload.message === "string" ? payload.message : "";
+    } catch {
+      providerMessage = response.statusText;
+    }
+    const diagnostic = `${providerCode} ${providerMessage}`
+      .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[adresse masquée]")
+      .replace(/xkeysib-[A-Za-z0-9]+/gi, "[clé masquée]")
+      .slice(0, 300)
+      .trim();
+    console.error(`[admin-accounts] Brevo refuse l'envoi (HTTP ${response.status}): ${diagnostic || "aucun détail fourni"}`);
+    if (response.status === 403 || providerCode === "permission_denied") {
+      throw new EchecEnvoiIdentifiants("La clé Brevo n'est pas autorisée à envoyer des e-mails transactionnels. Créez une clé API avec la permission transactional.email, puis remplacez BREVO_API_KEY dans les secrets Supabase.");
+    }
+    throw new EchecEnvoiIdentifiants(`Brevo a refusé l'envoi (HTTP ${response.status}). Vérifiez le statut de l'expéditeur et la clé API.`);
   }
 }
 

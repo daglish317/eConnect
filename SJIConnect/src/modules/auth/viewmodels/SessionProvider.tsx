@@ -14,7 +14,7 @@ type SessionContextValue = {
 
 const Ctx = createContext<SessionContextValue | null>(null);
 
-/** ViewModel de session : état global d'authentification, expiration (UC-E-27) et déconnexion (UC-E-04). */
+/** ViewModel de session : état global d'authentification, expiration et déconnexion. */
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<SessionState>({ status: 'loading' });
   const manualLogout = useRef(false);

@@ -7,7 +7,7 @@ Auteur : D1
 
 ## 1. Périmètre couvert
 
-- Validation du domaine institutionnel (UC-E-02).
+- Validation du domaine institutionnel.
 - Gestion des comptes (`utilisateur`), profils étudiants (`etudiant`), configuration système (`configuration_systeme`), appareils/jetons (`jeton_appareil`).
 - RLS sur les 4 tables D1.
 - Reprise des policies temporaires D4 (`utilisateur_select_self`, `etudiant_select_self`) en policies définitives.
