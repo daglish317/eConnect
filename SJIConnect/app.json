@@ -20,7 +20,7 @@
         "foregroundImage": "./assets/images/login-logo.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.saintjeaningenieur.sjiconnect"
+      "package": "com.saintjeaningenieur.sjiconnects"
     },
     "web": {
       "output": "single",

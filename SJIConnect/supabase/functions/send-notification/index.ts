@@ -71,6 +71,12 @@ async function getFcmAccessToken(sa: ServiceAccount): Promise<string> {
 
 type FcmResult = { ok: boolean; messageId?: string; error?: string; tokenInvalid?: boolean; raw?: string };
 
+function isAuthorizedWorkerCall(req: Request): boolean {
+  if (isServiceRoleCall(req)) return true;
+  const triggerSecret = Deno.env.get("FCM_TRIGGER_SECRET");
+  return Boolean(triggerSecret && req.headers.get("Authorization") === `Bearer ${triggerSecret}`);
+}
+
 async function sendFcmMessage(
   sa: ServiceAccount,
   token: string,
@@ -105,11 +111,16 @@ async function sendFcmMessage(
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-  if (!isServiceRoleCall(req)) return json({ ok: false, error: "Accès refusé" }, 403);
+  if (!isAuthorizedWorkerCall(req)) return json({ ok: false, error: "Accès refusé" }, 403);
 
   const supabase = adminClient();
   try {
     const sa = loadServiceAccount();
+    const body = await req.json().catch(() => ({})) as { diagnostic?: boolean };
+    if (body.diagnostic) {
+      await getFcmAccessToken(sa);
+      return json({ ok: true, diagnostic: "credentials_valid", project_id: sa.project_id });
+    }
     const { data: rows, error } = await supabase.rpc("notifications_a_envoyer", { p_max_tentatives: MAX_TENTATIVES });
     if (error) throw error;
     if (!rows || rows.length === 0) return json({ ok: true, traitees: 0, reussies: 0, echecs: 0, jetonsSupprimes: 0 });
