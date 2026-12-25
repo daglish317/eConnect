@@ -6,7 +6,7 @@ import { isEmailFormatValid } from '@/modules/auth/services/passwordPolicy';
 import { validerNouveauCompte } from './comptesRules';
 import { Compte, FiltreComptes, NouveauCompte, ResultatImportComptes } from '../models/Compte';
 import { comptesSchema } from '../schemas/comptesSchema';
-import { ComptesRepository, comptesRepository } from '../repositories/ComptesRepository';
+import { ComptesRepository, comptesRepository, StatistiquesComptes } from '../repositories/ComptesRepository';
 
 /** Gestion des comptes (UC-A-04 → A-08, A-12, A-15) — règles métier D1, moteur d'import fourni par D3. */
 export class ComptesService {
@@ -17,6 +17,7 @@ export class ComptesService {
 
   lister = (f: FiltreComptes, page: number) => this.repo.lister(f, page);
   obtenir = (id: string) => this.repo.obtenir(id);
+  statistiques = (): Promise<StatistiquesComptes> => this.repo.statistiques();
 
   async creer(c: NouveauCompte): Promise<{ email: string }> {
     const message = validerNouveauCompte(c);

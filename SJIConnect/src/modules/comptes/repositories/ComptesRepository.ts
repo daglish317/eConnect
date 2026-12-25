@@ -36,7 +36,34 @@ async function appelerFonction<T>(body: Record<string, unknown>): Promise<T> {
   return data as T;
 }
 
+export type StatistiquesComptes = {
+  total: number;
+  actifs: number;
+  desactives: number;
+  etudiants: number;
+  coordonnateurs: number;
+  administrateurs: number;
+};
+
 export class ComptesRepository {
+  /** Statistiques du tableau de bord administrateur (UC-A-08 / supervision). */
+  async statistiques(): Promise<StatistiquesComptes> {
+    const rows = unwrap(await supabase.from('utilisateur').select('role, statut')) as unknown as {
+      role: Compte['role']; statut: Compte['statut'];
+    }[];
+    const stats: StatistiquesComptes = {
+      total: rows.length, actifs: 0, desactives: 0, etudiants: 0, coordonnateurs: 0, administrateurs: 0,
+    };
+    for (const r of rows) {
+      if (r.statut === 'ACTIF') stats.actifs += 1;
+      else stats.desactives += 1;
+      if (r.role === 'ETUDIANT') stats.etudiants += 1;
+      else if (r.role === 'COORDONNATEUR') stats.coordonnateurs += 1;
+      else stats.administrateurs += 1;
+    }
+    return stats;
+  }
+
   async lister(filtre: FiltreComptes, page: number): Promise<Compte[]> {
     let q = supabase.from('utilisateur').select(SELECT).order('nom').range(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE - 1);
     if (filtre.role !== 'TOUS') q = q.eq('role', filtre.role);
